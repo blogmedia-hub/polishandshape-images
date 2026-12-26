@@ -1,0 +1,115 @@
+/* Polish & Shape: design (calm home, wide article column, big related pictures in the sidebar). Deactivate this snippet to go back to plain GeneratePress. */
+
+/* ---------- Home: 5 category sections, picture on one side, text on the other ---------- */
+function ps_home_on(){ return is_home() && !is_paged(); }
+add_filter('body_class', function($c){ if(ps_home_on()) $c[]='ps-home'; return $c; });
+add_action('generate_before_main_content', function(){
+  if(!ps_home_on()) return;
+  $S = array(
+    array('nail-shapes-designs','Which shape suits your nails, how to file it, and easy designs to try at home.'),
+    array('nail-colors','Shades that flatter your skin tone, seasonal colors and everyday neutrals.'),
+    array('nail-polish-guide','Gel or regular, quick-dry, removal and what polish labels really mean.'),
+    array('nail-care-tools','Gentle at-home manicures, cuticle care and the tools worth owning.'),
+    array('polish-storage','Organizers, racks and small-space ideas to keep your polish neat.'));
+  echo '<div class="ps-intro"><h1>Calm, clear help for nails you love.</h1><p>Shapes, colors, polish and at-home care, explained simply. Try the <a href="'.esc_url(home_url('/nail-colors-for-skin-tone/')).'">Shade Finder</a> to see colors on a hand like yours.</p></div>';
+  $i=0;
+  foreach($S as $s){ $c=get_category_by_slug($s[0]); if(!$c) continue;
+    $q=get_posts(array('category'=>$c->term_id,'posts_per_page'=>5,'post_status'=>'publish','orderby'=>'menu_order date','order'=>'ASC'));
+    if(!$q) continue;
+    $img=get_the_post_thumbnail($q[0]->ID,'large',array('loading'=>$i?'lazy':'eager','alt'=>''));
+    echo '<section class="ps-s'.($i%2?' r':'').'"><a class="im" href="'.esc_url(get_category_link($c)).'">'.$img.'</a><div class="tx"><h2>'.esc_html($c->name).'</h2><p>'.esc_html($s[1]).'</p><ul>';
+    foreach($q as $p){ $t=preg_replace('/\s*[\(:].*$/u','',get_the_title($p)); echo '<li><a href="'.esc_url(get_permalink($p)).'">'.esc_html($t).'</a></li>'; }
+    echo '</ul><a class="all" href="'.esc_url(get_category_link($c)).'">All '.esc_html($c->name).' guides &rarr;</a></div></section>';
+    $i++; }
+}, 6);
+
+/* ---------- Single posts: breadcrumb + big related pictures in the sidebar ---------- */
+add_action('generate_before_content', function(){
+  if(!is_singular('post')) return; $c=get_the_category();
+  echo '<nav class="ps-bc"><a href="'.esc_url(home_url('/')).'">Home</a>'.($c?'<span>&rsaquo;</span><a href="'.esc_url(get_category_link($c[0])).'">'.esc_html($c[0]->name).'</a>':'').'</nav>';
+}, 1);
+add_action('generate_before_right_sidebar_content', function(){
+  if(!is_singular('post')) return; $c=get_the_category(); if(!$c) return;
+  $q=get_posts(array('category'=>$c[0]->term_id,'posts_per_page'=>4,'post__not_in'=>array(get_the_ID()),'post_status'=>'publish'));
+  if(count($q)<4){ $more=get_posts(array('posts_per_page'=>4-count($q),'post__not_in'=>array_merge(array(get_the_ID()),wp_list_pluck($q,'ID')),'post_status'=>'publish')); $q=array_merge($q,$more); }
+  if(!$q) return;
+  echo '<aside class="ps-rel"><h3>Keep reading</h3>';
+  foreach($q as $p){ echo '<a class="ps-rc" href="'.esc_url(get_permalink($p)).'">'.get_the_post_thumbnail($p,'medium_large',array('loading'=>'lazy','alt'=>'')).'<span>'.esc_html(get_the_title($p)).'</span></a>'; }
+  echo '</aside>';
+});
+
+/* ---------- Footer links ---------- */
+add_action('generate_before_footer', function(){
+  $l=array('about'=>'About','how-we-choose-products'=>'How We Choose','affiliate-disclosure'=>'Affiliate Disclosure','privacy-policy'=>'Privacy Policy','terms'=>'Terms','contact'=>'Contact');
+  echo '<div class="ps-foot"><div class="in"><strong>Polish &amp; Shape</strong><nav>';
+  foreach($l as $s=>$t) echo '<a href="'.esc_url(home_url('/'.$s.'/')).'">'.$t.'</a>';
+  echo '</nav><p>Some links are affiliate links. We may earn a commission at no extra cost to you.</p></div></div>';
+});
+
+add_action('wp_head', function(){ ?>
+<style id="ps-design">
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700&display=swap');
+:root{--n:#1F2D4D;--t:#C8553D;--bl:#E8A08A;--cream:#FBF6EF;--line:#EDE4DA;--mut:#6B6460}
+body{background:#fff;color:#2A2A2E;font-family:'Nunito Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:18px;line-height:1.75}
+h1,h2,h3,h4,.main-title,.entry-title{font-family:'Fraunces',Georgia,serif;color:var(--n);font-weight:700;line-height:1.2}
+a{color:var(--t)} a:hover{color:var(--n)}
+.site-header{background:#fff!important;border-bottom:1px solid var(--line)}
+.site-header .inside-header{max-width:1240px;padding:16px 24px}
+.main-title a{color:var(--n)!important;font-size:26px}
+.main-navigation,.main-navigation ul ul{background:transparent!important}
+.main-navigation .main-nav>ul>li>a{color:var(--n)!important;font-weight:700;font-size:15.5px}
+.main-navigation .main-nav>ul>li.current-menu-item>a,.main-navigation .main-nav>ul>li>a:hover{color:var(--t)!important}
+/* home */
+.ps-home .site-main>article,.ps-home .site-main .paging-navigation,.ps-home .page-header{display:none!important}
+.ps-home .site-content{max-width:1180px;margin:0 auto;display:block}
+.ps-home #right-sidebar{display:none}
+.ps-home .content-area{width:100%!important}
+.ps-intro{text-align:center;padding:64px 20px 40px;max-width:760px;margin:0 auto}
+.ps-intro h1{font-size:44px;margin:0 0 14px}
+.ps-intro p{font-size:19px;color:var(--mut);margin:0}
+.ps-s{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;padding:56px 0;border-top:1px solid var(--line)}
+.ps-s.r .im{order:2}
+.ps-s .im img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:14px;display:block}
+.ps-s h2{font-size:32px;margin:0 0 8px}
+.ps-s p{font-size:17.5px;color:var(--mut);margin:0 0 18px}
+.ps-s ul{list-style:none;margin:0 0 18px;padding:0}
+.ps-s li{border-top:1px solid var(--line);margin:0}
+.ps-s li:last-child{border-bottom:1px solid var(--line)}
+.ps-s li a{display:block;padding:12px 0;color:var(--n)!important;font-weight:600;font-size:17px;text-decoration:none}
+.ps-s li a:before{content:"\203A";color:var(--t);font-weight:700;margin-right:10px}
+.ps-s .all{font-weight:700;text-decoration:none}
+/* article */
+.single .site-content{max-width:1240px;margin:0 auto;padding:18px 24px 60px}
+.single .content-area{width:calc(100% - 360px)!important}
+.single #right-sidebar{width:340px!important;margin-left:20px}
+.single .inside-article,.single .inside-right-sidebar .widget{background:transparent!important;padding:0!important}
+.ps-bc{font-size:14px;color:var(--mut);margin:0 0 14px}.ps-bc a{color:var(--n);font-weight:600;text-decoration:none}.ps-bc span{margin:0 6px;color:#A79E97}
+.single h1.entry-title{font-size:42px}
+.single .featured-image img{border-radius:12px}
+.single .entry-content h2{border-top:1px solid var(--line);padding-top:26px;margin-top:34px;font-size:30px}
+.entry-content table{border-collapse:collapse;width:100%;font-size:16px;margin:18px 0}
+.entry-content th{background:var(--cream);color:var(--n);text-align:left}
+.entry-content th,.entry-content td{border:1px solid var(--line);padding:10px 12px}
+.ps-rel{position:sticky;top:20px}
+.ps-rel h3{font-size:20px;margin:0 0 14px}
+.ps-rc{display:block;margin:0 0 22px;text-decoration:none;color:var(--n)!important}
+.ps-rc img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:12px;display:block;margin:0 0 8px}
+.ps-rc span{font-weight:700;font-size:16.5px;line-height:1.35;display:block}
+/* footer */
+.ps-foot{background:var(--cream);border-top:1px solid var(--line);margin-top:40px}
+.ps-foot .in{max-width:1180px;margin:0 auto;padding:34px 24px;text-align:center;color:var(--mut);font-size:15px}
+.ps-foot strong{font-family:'Fraunces',Georgia,serif;color:var(--n);font-size:22px;display:block;margin-bottom:10px}
+.ps-foot nav a{color:var(--n);margin:0 10px;font-weight:600;text-decoration:none;display:inline-block}
+.site-info{background:#fff!important;color:var(--mut)}
+@media(max-width:900px){
+ body{font-size:17px}
+ .ps-intro{padding:40px 16px 24px}.ps-intro h1{font-size:32px}
+ .ps-s{grid-template-columns:1fr;gap:18px;padding:34px 0}.ps-s.r .im{order:0}.ps-s h2{font-size:26px}
+ .single .content-area,.single #right-sidebar{width:100%!important;margin:0}
+ .single h1.entry-title{font-size:32px}
+ .ps-rel{position:static;display:grid;grid-template-columns:1fr 1fr;gap:14px}.ps-rel h3{grid-column:1/-1}
+ .ps-rc{margin:0}.ps-rc span{font-size:15px}
+ html,body{overflow-x:hidden}
+}
+</style>
+<?php });
