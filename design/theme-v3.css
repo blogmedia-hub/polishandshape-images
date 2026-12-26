@@ -1,0 +1,32 @@
+/* Polish & Shape theme v3 "Crimson Editorial" (preview until approved) */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,500&display=swap');
+:root{--n:#3B1747;--t:#B0143C;--cream:#FBF3F6;--line:#EBDDE4;--mut:#5E5560}
+.site-header{background:#fff!important;border-bottom:1px solid #EBDDE4!important;box-shadow:0 1px 0 #fff,0 3px 0 #B0143C}
+.main-title a{color:#3B1747!important;letter-spacing:.01em}
+.main-title a::before{background-image:url(https://cdn.jsdelivr.net/gh/blogmedia-hub/polishandshape-images@3e9485fc0d7cfdb05c9784d7fcb85bd743f06a0d/identity/icon-A-512.png)!important;border-radius:50%}
+.main-navigation .main-nav>ul>li>a{color:#3B1747!important;text-transform:uppercase;letter-spacing:.08em;font-size:13.5px!important}
+.main-navigation .main-nav>ul>li>a:hover,.main-navigation .main-nav>ul>li.current-menu-item>a{color:#B0143C!important;box-shadow:inset 0 -2px 0 #B0143C}
+.ps-intro{max-width:none!important;margin:0 0 10px!important;padding:120px 24px!important;background:linear-gradient(90deg,rgba(59,23,71,.88) 0%,rgba(59,23,71,.55) 45%,rgba(59,23,71,0) 75%),url(https://images.pexels.com/photos/13038494/pexels-photo-13038494.jpeg?auto=compress&cs=tinysrgb&w=1800&h=760&fit=crop) center/cover;text-align:left!important;border-radius:0}
+.ps-home .site-content{max-width:none!important}
+.ps-home .site-main>.ps-s{max-width:1180px;margin-left:auto;margin-right:auto}
+.ps-intro h1,.ps-intro p{max-width:560px;margin-left:max(24px,calc(50% - 590px))!important}
+.ps-intro h1{color:#fff!important;font-style:italic;font-weight:500!important;font-size:54px!important}
+.ps-intro p{color:#F6E8EF!important}
+.ps-intro a{color:#fff!important;text-decoration:underline;text-decoration-color:#FF6F91}
+.ps-s{border-top:0!important}
+.ps-s h2{color:#3B1747;font-size:34px!important}
+.ps-s h2:after{content:"";display:block;width:56px;height:4px;background:#B0143C;border-radius:2px;margin-top:10px}
+.ps-s .all{display:inline-block;background:#B0143C;color:#fff!important;padding:10px 18px;border-radius:6px}
+.ps-s .all:hover{background:#3B1747}
+.ps-foot{background:linear-gradient(120deg,#B0143C 0%,#7E1240 50%,#3B1747 100%)!important;border-top:0!important;margin-top:64px}
+.ps-foot .in{color:#F6E3EC!important;padding:56px 24px!important}
+.ps-foot strong{color:#fff!important;font-size:28px!important;font-style:italic}
+.ps-foot nav a{color:#fff!important}
+.ps-foot nav a:hover{color:#FFC2D2!important}
+.site-info{background:#2A0F33!important;color:#D9C3CF!important}
+.site-info a{color:#fff!important}
+.ps-rel h3:after{content:"";display:block;width:40px;height:3px;background:#B0143C;margin-top:8px}
+.single h1.entry-title{color:#3B1747}
+.entry-content [style*="#F4EFE8"]{background:#FBF1F5!important}
+.entry-content [style*="#FBEDE8"]{background:#FBF1F5!important;border-left-color:#B0143C!important}
+@media(max-width:768px){.ps-intro{padding:72px 20px!important;background:linear-gradient(180deg,rgba(59,23,71,.35),rgba(59,23,71,.85)),url(https://images.pexels.com/photos/13038494/pexels-photo-13038494.jpeg?auto=compress&cs=tinysrgb&w=900&h=900&fit=crop) center/cover}.ps-intro h1{font-size:38px!important}.ps-intro h1,.ps-intro p{margin-left:0!important}}
